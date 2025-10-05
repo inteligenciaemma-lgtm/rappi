@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema POS - Chuletas Rubi</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#21808d">
+</head>
+<body>
+    <!-- Pantalla de Login Inicial -->
+    <div id="login-view" class="view">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <h1>🍽️ SISTEMA POS</h1>
+                    <h2>Chuletas Rubi</h2>
+                    <p class="login-subtitle">Bienvenida a su sistema de ventas</p>
+                </div>
+
+                <div class="login-form">
+                    <div class="form-group">
+                        <label class="form-label">Usuario:</label>
+                        <input type="text" id="login-username" class="form-control login-input" placeholder="Escriba su nombre de usuario" autocomplete="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contraseña:</label>
+                        <input type="password" id="login-password" class="form-control login-input" placeholder="Escriba su contraseña" autocomplete="current-password">
+                    </div>
+
+                    <div class="login-actions">
+                        <button id="login-submit-btn" class="btn btn--primary btn--full-width login-btn">
+                            🔑 INGRESAR AL SISTEMA
+                        </button>
+
+                        <div class="login-help">
+                            <p class="help-text">Usuarios disponibles:</p>
+                            <div class="user-options">
+                                <button class="user-option-btn" onclick="fillLogin('vendedora', 'ventas123')">
+                                    👩‍💼 Vendedora (solo ventas)
+                                </button>
+                                <button class="user-option-btn" onclick="fillLogin('admin', 'admin123')">
+                                    👑 Administradora (todos los accesos)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista del Empleado (Venta) -->
+    <div id="employee-view" class="view hidden">
+        <div class="pos-container">
+            <!-- Panel Izquierdo - Productos -->
+            <div class="products-panel">
+                <div class="panel-header">
+                    <h2>Nuestros Platos</h2>
+                    <button id="logout-btn" class="btn btn--outline logout-btn">🚪 SALIR</button>
+                </div>
+                
+                <div class="products-grid" id="products-grid">
+                    <!-- Los productos se cargarán dinámicamente -->
+                </div>
+                
+                <div class="additionals-section">
+                    <h3>Adicionales</h3>
+                    <div class="additionals-grid" id="additionals-grid">
+                        <!-- Los adicionales se cargarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Derecho - Pedido Actual -->
+            <div class="order-panel">
+                <div class="panel-header">
+                    <h2>El Pedido Actual</h2>
+                </div>
+                
+                <div class="order-items" id="order-items">
+                    <p class="empty-order">No hay productos en el pedido</p>
+                </div>
+                
+                <div class="order-total">
+                    <hr>
+                    <p class="total-amount">TOTAL: $<span id="total-amount">0</span></p>
+                </div>
+                
+                <div class="order-actions">
+                    <button id="register-sale-btn" class="btn btn--primary btn--full-width register-btn">
+                        💰 COBRAR
+                    </button>
+                    <button id="cancel-order-btn" class="btn btn--outline btn--full-width cancel-btn">
+                        ❌ CANCELAR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista del Administrador -->
+    <div id="admin-view" class="view hidden">
+        <!-- Menú Principal del Admin -->
+        <div id="admin-menu" class="admin-section">
+            <div class="admin-header">
+                <h1>👑 ADMINISTRAR MI TIENDA</h1>
+                <button id="back-to-sales-btn" class="btn btn--secondary admin-back-btn">↩️ Volver a Ventas</button>
+            </div>
+            
+            <div class="admin-menu-buttons">
+                <button id="manage-dishes-btn" class="admin-menu-btn">
+                    📝 CAMBIAR PRODUCTOS
+                </button>
+                <button id="today-report-btn" class="admin-menu-btn">
+                    📊 VENTAS DE HOY
+                </button>
+                <button id="period-reports-btn" class="admin-menu-btn">
+                    📅 VENTAS DE LA SEMANA
+                </button>
+            </div>
+        </div>
+
+        <!-- Gestión de Platos -->
+        <div id="manage-dishes" class="admin-section hidden">
+            <div class="instructions-panel">
+                <h4>📋 INSTRUCCIONES:</h4>
+                <p>• Para <strong>agregar</strong> un producto nuevo: toque el botón verde abajo</p>
+                <p>• Para <strong>cambiar</strong> nombre o precio: toque "CAMBIAR NOMBRE O PRECIO"</p>
+                <p>• Para <strong>quitar</strong> un producto: toque "QUITAR PRODUCTO"</p>
+                <p>• No se preocupe si se equivoca, puede volver a agregarlo</p>
+            </div>
+            <div class="admin-header">
+                <h2>📝 ADMINISTRAR PRODUCTOS</h2>
+                <button id="back-to-admin-menu-btn" class="btn btn--secondary">← Volver al Menú</button>
+            </div>
+            
+            <div class="dishes-grid" id="dishes-grid">
+                <!-- Los platos se cargarán dinámicamente -->
+            </div>
+            
+            <div class="add-product-container">
+                <button id="add-new-product-btn" class="add-product-btn">
+                    + AGREGAR PRODUCTO
+                </button>
+            </div>
+        </div>
+
+        <!-- Reportes -->
+        <div id="reports-section" class="admin-section hidden">
+            <div class="admin-header">
+                <h2 id="reports-title">Reporte de Ventas</h2>
+                <button id="back-to-admin-menu-reports-btn" class="btn btn--secondary">← Volver al Menú</button>
+            </div>
+            
+            <div class="period-buttons">
+                <button id="today-btn" class="period-btn active">Hoy</button>
+                <button id="week-btn" class="period-btn">Esta Semana</button>
+                <button id="month-btn" class="period-btn">Este Mes</button>
+            </div>
+            
+            <div class="report-content">
+                <p class="report-period">Mostrando el reporte para: <strong id="current-period">Hoy</strong></p>
+                
+                <div class="total-sales-box">
+                    <p class="sales-label">Ventas Totales</p>
+                    <p class="sales-amount">$<span id="sales-total">0</span></p>
+                </div>
+                
+                <div class="daily-balance">
+                    <h3>📊 Balance del Día</h3>
+                    <div class="balance-row">
+                        <span class="balance-label">Número de Ventas:</span>
+                        <span class="balance-value" id="sales-count">0</span>
+                    </div>
+                    <div class="balance-row">
+                        <span class="balance-label">Producto Más Vendido:</span>
+                        <span class="balance-value" id="best-seller">-</span>
+                    </div>
+                    <div class="balance-row">
+                        <span class="balance-label">Promedio por Venta:</span>
+                        <span class="balance-value" id="average-sale">$0</span>
+                    </div>
+                    <div class="balance-total">
+                        <span class="balance-label">Total del Día:</span>
+                        <span class="balance-value" id="daily-total">$0</span>
+                    </div>
+                </div>
+
+                <div class="products-summary">
+                    <h3>Resumen de Productos Vendidos:</h3>
+                    <div id="products-summary-list">
+                        <p>No hay ventas registradas</p>
+                    </div>
+                </div>
+
+                <div id="payment-methods-summary">
+                    <!-- Payment methods summary will be populated by JavaScript -->
+                </div>
+                
+                <button id="print-ticket-btn" class="print-ticket-btn">
+                    🖨️ Imprimir Ticket Actual
+                </button>
+
+                <button id="print-report-btn" class="print-report-btn">
+                    🖨️ Imprimir / Guardar Reporte del Día
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Contraseña de Administradora:  -->
+    <div id="password-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>INGRESAR COMO ADMINISTRADORA</h3>
+            <p>Escriba su contraseña de administradora: </p>
+            <input type="password" id="admin-password" class="form-control modal-input" placeholder="Contraseña de Administradora: ">
+            <div class="modal-actions">
+                <button id="login-btn" class="btn btn--primary">Ingresar</button>
+                <button id="cancel-login-btn" class="btn btn--outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pago -->
+    <div id="payment-modal" class="modal hidden">
+        <div class="modal-content payment-modal-content">
+            <h3>💰 Cobrar</h3>
+            <div class="payment-info">
+                <div class="payment-total">
+                    <label>Total a pagar:</label>
+                    <span class="total-amount" id="payment-total">$0</span>
+                </div>
+
+                <!-- Selector de Forma de Pago -->
+                <div class="form-group">
+                    <label class="form-label">Forma de pago:</label>
+                    <select id="payment-method" class="form-control modal-input">
+                        <option value="efectivo">💵 Efectivo</option>
+                        <option value="tarjeta">💳 Tarjeta</option>
+                        <option value="nequi">📱 Nequi</option>
+                        <option value="daviplata">💸 Daviplata</option>
+                    </select>
+                </div>
+
+                <!-- Campo para efectivo -->
+                <div id="cash-payment-fields" class="payment-fields">
+                    <div class="form-group">
+                        <label class="form-label">¿Cuánto dinero le dieron?</label>
+                        <input type="number" id="amount-received" class="form-control modal-input" placeholder="Escriba el monto que le dieron" min="0">
+                    </div>
+                    <div class="change-info" id="change-info" style="display: none;">
+                        <div class="change-amount">
+                            <label>Cambio a devolver:</label>
+                            <span class="change-total" id="change-total">$0</span>
+                        </div>
+                        <div class="change-breakdown" id="change-breakdown"></div>
+                    </div>
+                </div>
+
+                <!-- Campos para otros métodos de pago -->
+                <div id="other-payment-fields" class="payment-fields" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Número de referencia (opcional):</label>
+                        <input type="text" id="payment-reference" class="form-control modal-input" placeholder="Últimos 4 dígitos o referencia">
+                    </div>
+                    <div class="payment-confirmation">
+                        <p>💳 Pago con <span id="selected-method-name">tarjeta</span> por el valor total</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="confirm-payment-btn" class="btn btn--primary">Confirmar Pago</button>
+                <button id="cancel-payment-btn" class="btn btn--outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal de Edición de Producto -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content product-modal-content">
+            <h3 id="product-modal-title">CAMBIAR PRODUCTO</h3>
+            <div class="form-group">
+                <label class="form-label">Nombre del producto (ej: "Bandeja Paisa"):</label>
+                <input type="text" id="product-name" class="form-control modal-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Precio (solo números, ej: 25000):</label>
+                <input type="number" id="product-price" class="form-control modal-input" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Foto (opcional):</label>
+                <input type="file" id="product-image" class="form-control modal-input" accept="image/*">
+                <small class="help-text">Seleccione una imagen desde su dispositivo</small>
+                <div id="image-preview" style="margin-top: 10px; text-align: center;"></div>
+            </div>
+            <div class="modal-actions">
+                <button id="save-product-btn" class="btn btn--primary">GUARDAR CAMBIOS</button>
+                <button id="cancel-product-btn" class="btn btn--outline">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Éxito de Pago -->
+    <div id="payment-success-modal" class="modal hidden">
+        <div class="modal-content success-modal-content">
+            <div class="success-icon">
+                ✅
+            </div>
+            <h3>¡Pago Realizado con Éxito!</h3>
+            <div class="payment-details">
+                <p class="success-message">El pago se ha procesado correctamente</p>
+                <div class="payment-info-row">
+                    <span class="info-label">Forma de pago:</span>
+                    <span class="info-value" id="success-payment-method">-</span>
+                </div>
+                <div class="payment-info-row">
+                    <span class="info-label">Monto total:</span>
+                    <span class="info-value" id="success-total-amount">$0</span>
+                </div>
+                <div id="success-change-info" class="payment-info-row" style="display: none;">
+                    <span class="info-label">Cambio devuelto:</span>
+                    <span class="info-value" id="success-change-amount">$0</span>
+                </div>
+                <div id="success-reference-info" class="payment-info-row" style="display: none;">
+                    <span class="info-label">Referencia:</span>
+                    <span class="info-value" id="success-reference">-</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="close-success-btn" class="btn btn--primary btn--full-width">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Installation Guide Banner -->
+    <div id="install-banner" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #21808d; color: white; padding: 15px; text-align: center; z-index: 1000;">
+        <p style="margin: 0; font-size: 16px;">
+            📲 ¿Quieres usar el POS sin internet?
+            <a href="/GUIA-INSTALACION.md" target="_blank" style="color: #fff; text-decoration: underline; font-weight: bold;">Instala como aplicación</a>
+            (Funciona offline)
+        </p>
+        <button onclick="document.getElementById('install-banner').style.display='none'"
+                style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: none; border: none; color: white; font-size: 20px; cursor: pointer;">×</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

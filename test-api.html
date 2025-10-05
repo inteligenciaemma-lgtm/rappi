@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API Connection</title>
+</head>
+<body>
+    <h1>Test de Conexión API</h1>
+    <div id="results"></div>
+
+    <script>
+        const API_BASE_URL = '';
+
+        async function testAPI() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Probando conexión...</p>';
+
+            try {
+                // Test 1: GET products
+                results.innerHTML += '<p>1. Probando GET /api/products...</p>';
+                const productsResponse = await fetch(`${API_BASE_URL}/api/products`);
+                if (productsResponse.ok) {
+                    const products = await productsResponse.json();
+                    results.innerHTML += `<p>✅ GET products: ${products.length} productos encontrados</p>`;
+                } else {
+                    results.innerHTML += `<p>❌ GET products failed: ${productsResponse.status}</p>`;
+                }
+
+                // Test 2: POST product
+                results.innerHTML += '<p>2. Probando POST /api/products...</p>';
+                const testProduct = {
+                    nombre: 'Test JS Producto',
+                    precio: 12000,
+                    tipo: 'plato'
+                };
+
+                const createResponse = await fetch(`${API_BASE_URL}/api/products`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testProduct)
+                });
+
+                if (createResponse.ok) {
+                    const createdProduct = await createResponse.json();
+                    results.innerHTML += `<p>✅ POST product: Producto creado con ID ${createdProduct.id}</p>`;
+                } else {
+                    const errorText = await createResponse.text();
+                    results.innerHTML += `<p>❌ POST product failed: ${createResponse.status} - ${errorText}</p>`;
+                }
+
+                // Test 3: GET sales
+                results.innerHTML += '<p>3. Probando GET /api/sales...</p>';
+                const salesResponse = await fetch(`${API_BASE_URL}/api/sales`);
+                if (salesResponse.ok) {
+                    const sales = await salesResponse.json();
+                    results.innerHTML += `<p>✅ GET sales: ${sales.length} ventas encontradas</p>`;
+                } else {
+                    results.innerHTML += `<p>❌ GET sales failed: ${salesResponse.status}</p>`;
+                }
+
+                results.innerHTML += '<p><strong>✅ Todas las pruebas completadas</strong></p>';
+
+            } catch (error) {
+                results.innerHTML += `<p><strong>❌ Error:</strong> ${error.message}</p>`;
+                results.innerHTML += `<p><strong>Stack:</strong> ${error.stack}</p>`;
+                console.error('API Test Error:', error);
+            }
+        }
+
+        // Run test when page loads
+        window.onload = testAPI;
+    </script>
+</body>
+</html>

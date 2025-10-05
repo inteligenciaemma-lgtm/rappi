@@ -1,0 +1,47 @@
+services:
+  rappi-pos:
+    image: nginx:alpine
+    container_name: rappi-pos
+    restart: unless-stopped
+    volumes:
+      - ./:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - "traefik.enable=true"
+      # Router principal para el dominio
+      - "traefik.http.routers.rappi-pos.rule=Host(`rappi.agentesia.cloud`)"
+      - "traefik.http.routers.rappi-pos.tls=true"
+      - "traefik.http.routers.rappi-pos.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.rappi-pos.service=rappi-pos"
+      - "traefik.http.services.rappi-pos.loadbalancer.server.port=80"
+      # Middleware para headers de seguridad básicos
+      - "traefik.http.routers.rappi-pos.middlewares=security-headers"
+      - "traefik.http.middlewares.security-headers.headers.referrerpolicy=same-origin"
+      - "traefik.http.middlewares.security-headers.headers.forcestsheader=true"
+      - "traefik.http.middlewares.security-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.security-headers.headers.stsIncludeSubdomains=true"
+    networks:
+      - dokploy-network
+
+  rappi-pos-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: rappi-pos-api
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.rappi-pos-api.rule=Host(`rappi.agentesia.cloud`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.rappi-pos-api.tls=true"
+      - "traefik.http.routers.rappi-pos-api.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.rappi-pos-api.service=rappi-pos-api"
+      - "traefik.http.services.rappi-pos-api.loadbalancer.server.port=3001"
+    networks:
+      - dokploy-network
+      - project_source_internal_network
+
+networks:
+  dokploy-network:
+    external: true
+  project_source_internal_network:
+    external: true
